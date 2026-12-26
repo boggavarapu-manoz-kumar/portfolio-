@@ -50,13 +50,9 @@ function App() {
   });
 
   useEffect(() => {
-    // Keep-alive ping to prevent Render sleep while user is on site
-    const ping = () => {
-      fetch('https://manoj-portfolio-api-lpw5.onrender.com/api/health').catch(() => {});
-    };
-    ping();
-    const interval = setInterval(ping, 10 * 60 * 1000); // 10 mins
-    return () => clearInterval(interval);
+    // Single lightweight wake-up ping on initial visit (no continuous interval polling
+    // so Render free-tier hours are not burned when tabs are left open in the background)
+    fetch('https://manoj-portfolio-api-lpw5.onrender.com/api/health').catch(() => {});
   }, []);
 
   return (
