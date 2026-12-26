@@ -9,16 +9,27 @@ import { getImgUrl } from '../api/axiosInstance';
 const getDevIconUrl = (name) => {
   if (!name) return '';
   const iconMap = {
-    'html': 'html5', 'css': 'css3', 'javascript': 'javascript', 'js': 'javascript',
-    'react': 'react', 'nextjs': 'nextjs', 'next.js': 'nextjs', 'node.js': 'nodejs', 'nodejs': 'nodejs',
-    'mongodb': 'mongodb', 'mysql': 'mysql', 'postgresql': 'postgresql', 'postgres': 'postgresql',
-    'java': 'java', 'springboot': 'spring', 'spring boot': 'spring', 'php': 'php',
-    'jquery': 'jquery', 'python': 'python', 'git': 'git', 'docker': 'docker',
-    'tailwind': 'tailwindcss', 'typescript': 'typescript', 'ts': 'typescript',
-    'express': 'express', 'redux': 'redux', 'firebase': 'firebase', 'sass': 'sass', 'figma': 'figma'
+    'c': 'c', 'c++': 'cplusplus', 'cpp': 'cplusplus', 'c#': 'csharp', 'csharp': 'csharp',
+    'html': 'html5', 'html5': 'html5', 'css': 'css3', 'css3': 'css3',
+    'javascript': 'javascript', 'js': 'javascript', 'typescript': 'typescript', 'ts': 'typescript',
+    'react': 'react', 'reactjs': 'react', 'nextjs': 'nextjs', 'next.js': 'nextjs',
+    'node.js': 'nodejs', 'nodejs': 'nodejs', 'node': 'nodejs',
+    'mongodb': 'mongodb', 'mongo': 'mongodb', 'mysql': 'mysql',
+    'postgresql': 'postgresql', 'postgres': 'postgresql', 'neon': 'postgresql', 'supabase': 'supabase',
+    'java': 'java', 'spring': 'spring', 'springboot': 'spring', 'spring boot': 'spring',
+    'php': 'php', 'jquery': 'jquery', 'python': 'python', 'go': 'go', 'golang': 'go',
+    'rust': 'rust', 'kotlin': 'kotlin', 'swift': 'swift', 'dart': 'dart', 'flutter': 'flutter',
+    'git': 'git', 'github': 'github', 'gitlab': 'gitlab', 'docker': 'docker', 'kubernetes': 'kubernetes',
+    'aws': 'amazonwebservices', 'azure': 'azure', 'gcp': 'googlecloud', 'linux': 'linux',
+    'tailwind': 'tailwindcss', 'tailwindcss': 'tailwindcss', 'bootstrap': 'bootstrap',
+    'express': 'express', 'expressjs': 'express', 'redux': 'redux', 'firebase': 'firebase',
+    'sass': 'sass', 'figma': 'figma', 'vite': 'vitejs', 'graphql': 'graphql', 'redis': 'redis',
+    'postman': 'postman', 'vue': 'vuejs', 'vuejs': 'vuejs', 'angular': 'angularjs', 'prisma': 'prisma'
   };
-  const cleanName = name.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const iconName = iconMap[name.toLowerCase().trim()] || cleanName;
+  const key = name.toLowerCase().trim();
+  const cleanName = key.replace(/[^a-z0-9]/g, '');
+  const iconName = iconMap[key] || iconMap[cleanName] || cleanName;
+  if (!iconName) return '';
   return `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${iconName}/${iconName}-original.svg`;
 };
 
@@ -168,7 +179,14 @@ const AdminDashboard = () => {
 
   // --- HANDLERS ---
   const handleProjectSubmit = (e) => { e.preventDefault(); projectMutation.mutate(projectForm); };
-  const handleSkillSubmit = (e) => { e.preventDefault(); skillMutation.mutate(skillForm); };
+  const handleSkillSubmit = (e) => {
+    e.preventDefault();
+    const payload = {
+      ...skillForm,
+      logo: skillForm.logo?.trim() || getDevIconUrl(skillForm.name)
+    };
+    skillMutation.mutate(payload);
+  };
   const handleExperienceSubmit = (e) => { e.preventDefault(); experienceMutation.mutate(experienceForm); };
   const handleBlogSubmit = (e) => { e.preventDefault(); blogMutation.mutate(blogForm); };
   const handleProfileSubmit = (e) => { e.preventDefault(); profileMutation.mutate(profileForm); };
@@ -372,9 +390,15 @@ const AdminDashboard = () => {
                   <label className="block text-xs font-semibold text-slate-400">Skill Logo</label>
                   <div className="flex gap-4 items-center bg-slate-850 p-3 rounded-xl border border-slate-700">
                     <input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, 'skill')} className="text-white text-xs" />
-                    {skillForm.logo && (
+                    {(skillForm.logo || skillForm.name) && (
                       <div className="w-10 h-10 rounded border border-slate-700 overflow-hidden shrink-0 bg-white/5 flex items-center justify-center p-1">
-                        <img src={getImgUrl(skillForm.logo)} className="w-full h-full object-contain" />
+                        <img
+                          key={skillForm.logo || skillForm.name}
+                          src={skillForm.logo ? getImgUrl(skillForm.logo) : getDevIconUrl(skillForm.name)}
+                          alt={skillForm.name || 'Skill logo'}
+                          className="w-full h-full object-contain"
+                          onError={(e) => { e.target.style.display = 'none'; }}
+                        />
                       </div>
                     )}
                     <input placeholder="Or paste logo URL (e.g. devicon, imgur)" value={skillForm.logo || ''} onChange={e => setSkillForm({ ...skillForm, logo: e.target.value })} className="bg-slate-900 px-3 py-1.5 rounded border border-slate-700 text-white text-xs flex-1" />
@@ -392,7 +416,7 @@ const AdminDashboard = () => {
                   <div className="flex items-center gap-4">
                     <div className="w-10 h-10 rounded-xl object-contain bg-white/5 flex items-center justify-center p-2 border border-slate-800">
                       <img
-                        src={s.logo || getDevIconUrl(s.name)}
+                        src={s.logo ? getImgUrl(s.logo) : getDevIconUrl(s.name)}
                         alt={s.name}
                         className="w-full h-full object-contain"
                         onError={(e) => {
