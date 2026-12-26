@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Aligning the backend server with the frontend
 // VITE_API_URL should be set in your deployment platform (e.g., Vercel environment variables)
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://manoj-portfolio-api-lpw5.onrender.com';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://manoj-portfolio-api-bdzc.onrender.com';
 
 
 console.log(`[API] Connecting to: ${API_BASE_URL}`);

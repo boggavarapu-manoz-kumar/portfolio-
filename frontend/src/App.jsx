@@ -52,7 +52,7 @@ function App() {
   useEffect(() => {
     // Single lightweight wake-up ping on initial visit (no continuous interval polling
     // so Render free-tier hours are not burned when tabs are left open in the background)
-    fetch('https://manoj-portfolio-api-lpw5.onrender.com/api/health').catch(() => {});
+    fetch('https://manoj-portfolio-api-bdzc.onrender.com/api/health').catch(() => {});
   }, []);
 
   return (
