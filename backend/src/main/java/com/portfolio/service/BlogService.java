@@ -29,7 +29,7 @@ public class BlogService {
         return mapToDto(blog);
     }
 
-    @CacheEvict(value = "blogs", allEntries = true)
+    @CacheEvict(value = {"blogs", "portfolioData"}, allEntries = true)
     public BlogDto saveBlog(BlogDto dto) {
         Blog blog = new Blog();
         blog.setId(dto.getId());
@@ -42,7 +42,7 @@ public class BlogService {
         return mapToDto(savedBlog);
     }
 
-    @CacheEvict(value = "blogs", allEntries = true)
+    @CacheEvict(value = {"blogs", "portfolioData"}, allEntries = true)
     public BlogDto updateBlog(Long id, BlogDto dto) {
         Blog blog = blogRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Blog not found with id: " + id));
@@ -59,7 +59,7 @@ public class BlogService {
         return mapToDto(updatedBlog);
     }
 
-    @CacheEvict(value = "blogs", allEntries = true)
+    @CacheEvict(value = {"blogs", "portfolioData"}, allEntries = true)
     public void deleteBlog(Long id) {
         if (!blogRepository.existsById(id)) {
             throw new ResourceNotFoundException("Blog not found with id: " + id);

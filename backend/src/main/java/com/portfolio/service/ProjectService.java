@@ -28,7 +28,7 @@ public class ProjectService {
         return mapToDto(project);
     }
 
-    @CacheEvict(value = "projects", allEntries = true)
+    @CacheEvict(value = {"projects", "portfolioData"}, allEntries = true)
     public ProjectDto saveProject(ProjectDto dto) {
         Project project = new Project();
         project.setId(dto.getId());
@@ -43,6 +43,7 @@ public class ProjectService {
         return mapToDto(savedProject);
     }
 
+    @CacheEvict(value = {"projects", "portfolioData"}, allEntries = true)
     public ProjectDto updateProject(Long id, ProjectDto dto) {
         Project project = projectRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Project not found with id: " + id));
@@ -59,6 +60,7 @@ public class ProjectService {
         return mapToDto(updatedProject);
     }
 
+    @CacheEvict(value = {"projects", "portfolioData"}, allEntries = true)
     public void deleteProject(Long id) {
         if (!projectRepository.existsById(id)) {
             throw new ResourceNotFoundException("Project not found with id: " + id);

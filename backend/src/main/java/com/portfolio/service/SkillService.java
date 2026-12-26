@@ -28,7 +28,7 @@ public class SkillService {
         return mapToDto(skill);
     }
 
-    @CacheEvict(value = "skills", allEntries = true)
+    @CacheEvict(value = {"skills", "portfolioData"}, allEntries = true)
     public SkillDto saveSkill(SkillDto dto) {
         Skill skill = new Skill();
         skill.setId(dto.getId());
@@ -40,6 +40,7 @@ public class SkillService {
         return mapToDto(savedSkill);
     }
 
+    @CacheEvict(value = {"skills", "portfolioData"}, allEntries = true)
     public SkillDto updateSkill(Long id, SkillDto dto) {
         Skill skill = skillRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Skill not found with id: " + id));
@@ -51,6 +52,7 @@ public class SkillService {
         return mapToDto(updatedSkill);
     }
 
+    @CacheEvict(value = {"skills", "portfolioData"}, allEntries = true)
     public void deleteSkill(Long id) {
         if (!skillRepository.existsById(id)) {
             throw new ResourceNotFoundException("Skill not found with id: " + id);

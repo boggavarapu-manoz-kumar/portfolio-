@@ -5,6 +5,8 @@ import com.portfolio.exception.ResourceNotFoundException;
 import com.portfolio.model.Experience;
 import com.portfolio.repository.ExperienceRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
@@ -16,6 +18,7 @@ public class ExperienceService {
     @Autowired
     private ExperienceRepository experienceRepository;
 
+    @Cacheable(value = "experiences")
     public List<Experience> getAllExperiences() {
         return experienceRepository.findAll(Sort.by(Sort.Direction.ASC, "sortOrder", "id"));
     }
@@ -25,18 +28,21 @@ public class ExperienceService {
                 .orElseThrow(() -> new ResourceNotFoundException("Experience not found with id " + id));
     }
 
+    @CacheEvict(value = "experiences", allEntries = true)
     public Experience createExperience(ExperienceDto experienceDto) {
         Experience experience = new Experience();
         mapDtoToEntity(experienceDto, experience);
         return experienceRepository.save(experience);
     }
 
+    @CacheEvict(value = "experiences", allEntries = true)
     public Experience updateExperience(Long id, ExperienceDto experienceDto) {
         Experience experience = getExperienceById(id);
         mapDtoToEntity(experienceDto, experience);
         return experienceRepository.save(experience);
     }
 
+    @CacheEvict(value = "experiences", allEntries = true)
     public void deleteExperience(Long id) {
         Experience experience = getExperienceById(id);
         experienceRepository.delete(experience);

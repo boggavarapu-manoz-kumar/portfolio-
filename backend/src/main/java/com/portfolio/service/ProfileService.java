@@ -20,7 +20,7 @@ public class ProfileService {
         return mapToDto(profile);
     }
 
-    @CacheEvict(value = "profile", allEntries = true)
+    @CacheEvict(value = {"profile", "portfolioData"}, allEntries = true)
     public ProfileDto updateProfile(ProfileDto dto) {
         Profile profile = profileRepository.findById(1L).orElse(new Profile());
         profile.setId(1L); // Ensure it's always ID 1

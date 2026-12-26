@@ -172,7 +172,20 @@ const AdminDashboard = () => {
       if (type === 'blog') return blogService.delete(id);
       if (type === 'message') return contactService.delete(id);
     },
-    onSuccess: (_, variables) => {
+    onMutate: async ({ type, id }) => {
+      const key = [type === 'message' ? 'messages' : type + 's'];
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData(key);
+      queryClient.setQueryData(key, (old = []) => old.filter((item) => item.id !== id));
+      return { key, previous };
+    },
+    onError: (err, _, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(context.key, context.previous);
+      }
+      alert("Delete failed: " + (err.response?.data?.message || "Please try again"));
+    },
+    onSettled: (_, __, variables) => {
       queryClient.invalidateQueries({ queryKey: [variables.type === 'message' ? 'messages' : variables.type + 's'] });
     },
   });
