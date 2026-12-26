@@ -12,7 +12,7 @@ public class Blog {
     private Long id;
     @Column(nullable = false)
     private String title;
-    @Column(columnDefinition = "LONGTEXT", nullable = false)
+    @Column(columnDefinition = "TEXT", nullable = false)
     private String content;
     private String image;
     private String externalLink;
